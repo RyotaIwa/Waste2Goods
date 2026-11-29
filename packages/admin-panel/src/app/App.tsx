@@ -5,7 +5,7 @@ import {
   X, Plus, Download, Eye, Edit, Trash2,
   AlertCircle, Cpu, RefreshCw, Gift, Target,
   Lock, Mail, AlertTriangle, Check, Archive, ArchiveRestore,
-  Activity, Upload, ChevronRight
+  Activity, Upload, ChevronRight, EyeOff
 } from "lucide-react";
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -13,6 +13,25 @@ import {
 } from "recharts";
 import { SCard, RankIcon, StatusPip } from "./components/SCard";
 import { Waste2GoodsAPI, getApiBaseUrl } from "@waste2goods/core";
+
+// Password input with a show/hide toggle. Render inside a "relative" wrapper.
+function PasswordInput(props: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [show, setShow] = useState(false);
+  return (
+    <>
+      <input {...props} type={show ? "text" : "password"} className={`${props.className ?? ""} !pr-11`} />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-muted-foreground hover:text-foreground"
+      >
+        {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+      </button>
+    </>
+  );
+}
 
 // Data constants
 const weeklyData = [
@@ -483,9 +502,9 @@ function LoginScreen({ onLogin }: Readonly<{ onLogin: () => void }>) {
             <label htmlFor="login-password" className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-1 block">Password</label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
+              <PasswordInput
                 id="login-password"
-                type="password"
+                
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -1593,14 +1612,14 @@ function AdminUsers({ liveUsers, searchQuery = "", onRefresh, onSelect, selected
               <label htmlFor="user-create-pass" className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-1 block">Password *</label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input id="user-create-pass" type="password" value={uPass} onChange={e => setUPass(e.target.value)} placeholder="Min 6 chars" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm" />
+                <PasswordInput id="user-create-pass" value={uPass} onChange={e => setUPass(e.target.value)} placeholder="Min 6 chars" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm" />
               </div>
             </div>
             <div>
               <label htmlFor="user-create-pass2" className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-1 block">Confirm Password *</label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input id="user-create-pass2" type="password" value={uPass2} onChange={e => setUPass2(e.target.value)} placeholder="Confirm password" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm" />
+                <PasswordInput id="user-create-pass2" value={uPass2} onChange={e => setUPass2(e.target.value)} placeholder="Confirm password" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm" />
               </div>
             </div>
             <div>
@@ -1652,14 +1671,14 @@ function AdminUsers({ liveUsers, searchQuery = "", onRefresh, onSelect, selected
               <label htmlFor="user-edit-pass" className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-1 block">New Password (leave blank to keep)</label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input id="user-edit-pass" type="password" value={uPass} onChange={e => setUPass(e.target.value)} placeholder="Min 6 chars (optional)" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm" />
+                <PasswordInput id="user-edit-pass" value={uPass} onChange={e => setUPass(e.target.value)} placeholder="Min 6 chars (optional)" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm" />
               </div>
             </div>
             <div>
               <label htmlFor="user-edit-pass2" className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-1 block">Confirm New Password</label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input id="user-edit-pass2" type="password" value={uPass2} onChange={e => setUPass2(e.target.value)} placeholder="Only if updating password" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm" />
+                <PasswordInput id="user-edit-pass2" value={uPass2} onChange={e => setUPass2(e.target.value)} placeholder="Only if updating password" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm" />
               </div>
             </div>
             <div>
@@ -2922,9 +2941,9 @@ function AdminAdmins({ searchQuery = "" }: Readonly<{ searchQuery?: string }>) {
               <label htmlFor="admin-create-pass" className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-1 block">Password *</label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input
+                <PasswordInput
                   id="admin-create-pass"
-                  type="password" value={password} onChange={e => setPassword(e.target.value)}
+                  value={password} onChange={e => setPassword(e.target.value)}
                   placeholder="Min 6 chars"
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
@@ -2934,9 +2953,9 @@ function AdminAdmins({ searchQuery = "" }: Readonly<{ searchQuery?: string }>) {
               <label htmlFor="admin-create-pass2" className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-1 block">Confirm Password *</label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input
+                <PasswordInput
                   id="admin-create-pass2"
-                  type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
+                  value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
                   placeholder="Re-type password"
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
