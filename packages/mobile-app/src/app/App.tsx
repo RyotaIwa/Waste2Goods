@@ -666,7 +666,11 @@ function MobileBottomNav({ screen, go }: Readonly<{ screen: MobileScreen; go: (s
 // Philippine Location Data: Province → Cities → Barangays (sample subset with Cabantian, Davao)
 const PH_LOCATIONS: Record<string, Record<string, string[]>> = {
   "Davao del Sur": {
-    "Davao City": ["Cabantian", "Buhangin", "Poblacion", "Matina", "Toril", "Tugbok", "Calinan", "Marilog", "Baguio", "Paquibato"],
+    // Buhangin Administrative District (2nd Congressional District), Region XI
+    "Davao City": [
+      "Alfonso Angliongto Sr.", "Buhangin Proper", "Cabantian", "Callawa", "Communal", "Indangan",
+      "Mandug", "Pampanga", "Sasa", "Tigatto", "Vicente Hizon Sr.", "Waan",
+    ],
     "Digos City": ["Barangay 1 Pob.", "Barangay 2 Pob.", "San Jose", "San Miguel", "Aplaya"],
     "Sta. Cruz": ["Poblacion", "Sibulan", "Darong", "Inauayan", "Bato"],
   },
