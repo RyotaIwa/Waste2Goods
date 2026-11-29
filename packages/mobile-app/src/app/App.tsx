@@ -11,7 +11,7 @@ import {
   Settings, Lock, Info, Camera, Globe,
   Hash, Sparkles, Upload, CheckSquare2, Cable, Wallet, X, Circle, Package,
   Copy, Check,
-  Search,
+  Search, Eye, EyeOff,
 } from "lucide-react";
 import ScreenRedeemCode from "./ScreenRedeemCode";
 
@@ -115,6 +115,8 @@ function Field({
 }>) {
   const initialValue = value ?? defaultValue ?? defaultVal;
   const inputId = id || (label ? label.toLowerCase().replace(/[^a-z0-9]/g, "-") : undefined);
+  const isPassword = type === "password";
+  const [showPassword, setShowPassword] = useState(false);
   return (
     <div className={containerClassName}>
       {label ? <label htmlFor={inputId} className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-1 block">{label}</label> : null}
@@ -122,12 +124,23 @@ function Field({
         {icon && <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">{icon}</div>}
         <input
           id={inputId}
-          type={type}
+          type={isPassword && showPassword ? "text" : type}
           value={initialValue}
           onChange={(e) => onChange?.(e.target.value)}
           placeholder={placeholder}
-          className={`w-full ${icon ? "pl-10" : "pl-4"} pr-4 py-3 rounded-xl border border-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 ${inputClassName ?? ""}`}
+          className={`w-full ${icon ? "pl-10" : "pl-4"} ${isPassword ? "pr-11" : "pr-4"} py-3 rounded-xl border border-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 ${inputClassName ?? ""}`}
         />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((s) => !s)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-muted-foreground hover:text-foreground"
+          >
+            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        )}
       </div>
     </div>
   );
