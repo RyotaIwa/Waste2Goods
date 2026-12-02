@@ -3143,7 +3143,7 @@ export default function App() {
     setLoginError("");
     setLoginLoading(true);
     try {
-      const res = await Waste2GoodsAPI.login(email.trim(), password);
+      const res = await Waste2GoodsAPI.login(email.trim(), password, "resident");
       if (res?.user) setProfileUser({ ...res.user });
       go("home");
     } catch (err: any) {

@@ -19,6 +19,7 @@ export const RegisterSchema = z.object({
 export const LoginSchema = z.object({
   email:    z.string().trim().check(z.email('Invalid email')).max(200),
   password: z.string().min(1, 'Password is required').max(120),
+  audience: z.enum(['resident', 'admin']).optional(),
 });
 
 export const TransactionSchema = z.object({

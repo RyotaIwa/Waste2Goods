@@ -554,14 +554,15 @@ export const Waste2GoodsAPI = {
       throw e instanceof Error ? e : new Error("Registration failed — check backend connection");
     }
   },
-  login: async (email: string, password: string) => {
+  login: async (email: string, password: string, audience?: "resident" | "admin") => {
     // Login ALWAYS goes through the real backend (no demo shortcut fallbacks for residents).
     // Admin login is still handled by the backend's hardcoded ADMIN_CREDENTIALS check.
+    // audience="resident" makes the backend refuse administrator accounts (resident app).
     try {
       const response = await fetch(`${getApiBaseUrl()}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, ...(audience ? { audience } : {}) }),
       });
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));

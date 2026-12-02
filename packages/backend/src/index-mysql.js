@@ -382,11 +382,15 @@ app.post('/api/auth/register', authLimiter, authFailureLimiter, validateBody(Reg
 
 app.post('/api/auth/login', authLimiter, authFailureLimiter, validateBody(LoginSchema), async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, audience } = req.body;
     const normalizedEmail = email.toLowerCase().trim();
 
-    const dbAdminResult = await tryDbAdminLogin(normalizedEmail, password);
-    if (dbAdminResult) return res.json(dbAdminResult);
+    // The resident app sends audience="resident": administrator accounts must not sign in there.
+    // Skipping the admin lookup makes admin credentials fail like any unknown resident account.
+    if (audience !== 'resident') {
+      const dbAdminResult = await tryDbAdminLogin(normalizedEmail, password);
+      if (dbAdminResult) return res.json(dbAdminResult);
+    }
 
     const residentResult = await tryResidentDbLogin(normalizedEmail, password);
     if (residentResult.error) {
