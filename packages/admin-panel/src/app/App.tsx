@@ -1022,6 +1022,7 @@ function mapSingleTxRow(t: any, i: number) {
     type: isEarn ? "earn" : t.type || "earn",
     desc,
     pts: pts || 0,
+    raw: t,
   };
 }
 
@@ -1141,7 +1142,48 @@ function getTxIcon(type: string) {
   return <Zap className="w-3 h-3 text-amber-600" />;
 }
 
+function ActivityDetailModal({ tx, onClose }: Readonly<{ tx: any; onClose: () => void }>) {
+  const raw = tx.raw || {};
+  const typeLabel = tx.type === "earn" ? "Recycling deposit" : tx.type === "redeem" ? "Reward redemption" : "Activity";
+  const rows: [string, string][] = [
+    ["Type", typeLabel],
+    ["Description", String(tx.desc)],
+    ["Points", `${tx.pts > 0 ? "+" : ""}${tx.pts}`],
+    ["Date", String(tx.date)],
+  ];
+  const extra: [string, any][] = [
+    ["Resident", raw.userName || raw.user || raw.residentName],
+    ["Material", raw.materialName || raw.materialId],
+    ["Bottles", raw.quantity ?? raw.bottles],
+    ["Machine / Kiosk", raw.kioskId],
+    ["Reward", raw.rewardName || raw.reward],
+    ["Status", raw.status],
+    ["Reference", tx.id],
+  ];
+  extra.forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") rows.push([k, String(v)]); });
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl p-5 w-full max-w-sm border border-border shadow-xl" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-black text-sm text-foreground">Activity Summary</h3>
+          <button onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-muted"><X className="w-4 h-4" /></button>
+        </div>
+        <div className="space-y-2">
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 text-xs border-b border-border last:border-0 pb-1.5">
+              <span className="text-muted-foreground">{k}</span>
+              <span className="font-semibold text-right break-words">{v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RecentActivityCard({ liveTx, searchQuery = "" }: Readonly<{ liveTx: any[] | null; searchQuery?: string }>) {
+  const [selectedTx, setSelectedTx] = useState<any>(null);
   let mergedTx = formatDashboardTransactions(liveTx);
   if (searchQuery.trim()) {
     const q = searchQuery.trim().toLowerCase();
@@ -1162,7 +1204,7 @@ function RecentActivityCard({ liveTx, searchQuery = "" }: Readonly<{ liveTx: any
           <p className="text-xs text-muted-foreground text-center py-4">No activities match "{searchQuery}".</p>
         )}
         {mergedTx.map(t => (
-          <div key={String(t.id)} className="flex items-center gap-2 py-1 border-b border-border last:border-0">
+          <div key={String(t.id)} onClick={() => setSelectedTx(t)} className="flex items-center gap-2 py-1 border-b border-border last:border-0 cursor-pointer hover:bg-muted/50 rounded-lg">
             <div className={`w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 ${getTxBadgeBg(t.type)}`}>
               {getTxIcon(t.type)}
             </div>
@@ -1171,6 +1213,7 @@ function RecentActivityCard({ liveTx, searchQuery = "" }: Readonly<{ liveTx: any
           </div>
         ))}
       </div>
+      {selectedTx && <ActivityDetailModal tx={selectedTx} onClose={() => setSelectedTx(null)} />}
     </div>
   );
 }
