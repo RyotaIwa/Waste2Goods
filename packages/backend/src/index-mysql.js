@@ -1361,9 +1361,28 @@ app.post('/api/rewards/redeem', authenticate, requirePermission('create', 'redem
     if (stock < quantity) return res.status(400).json({ error: 'Not enough stock' });
 
     const totalPoints = Number(reward.pointsCost || reward.points || 0) * Number(quantity);
-    const userBal = Number(user.pointsBalance || 0);
+    // One-per-resident rule: each reward item can be redeemed only once per resident
+    // (rejected requests don't count, so they can try again after a rejection).
+    const [[dup]] = await db.query(
+      "SELECT COUNT(*) AS cnt FROM reward_redemptions WHERE userId = ? AND rewardId = ? AND status <> 'rejected'",
+      [userId, rewardId]
+    );
+    if (Number(dup?.cnt || 0) > 0) {
+      return res.status(409).json({ error: 'You have already redeemed this reward. Each reward can only be redeemed once per resident.' });
+    }
+    if (Number(quantity) > 1) {
+      return res.status(400).json({ error: 'Each reward can only be redeemed once per resident (quantity 1).' });
+    }
+
+    // Points are deducted only on approval, so reserve points already tied up in
+    // pending requests — otherwise one balance could back several pending requests.
+    const [[pend]] = await db.query(
+      "SELECT COALESCE(SUM(totalPoints), 0) AS pts FROM reward_redemptions WHERE userId = ? AND status = 'pending'",
+      [userId]
+    );
+    const userBal = Number(user.pointsBalance || 0) - Number(pend?.pts || 0);
     if (userBal < totalPoints) {
-      return res.status(400).json({ error: `Not enough points. Balance: ${userBal}, needed: ${totalPoints}` });
+      return res.status(400).json({ error: `Not enough available points. Available (after pending requests): ${userBal}, needed: ${totalPoints}` });
     }
 
     const redemptionId = `RR-${Date.now()}`;
