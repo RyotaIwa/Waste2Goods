@@ -1319,12 +1319,40 @@ async function insertRedemptionWithCode(params) {
   throw new Error('Could not generate a unique pickup code');
 }
 
+// Anti-abuse: each resident may redeem at most this many reward items per week
+// (Monday–Sunday). Rejected requests do not count. Set WEEKLY_REDEEM_LIMIT=0 to turn it off.
+const WEEKLY_REDEEM_LIMIT = Number.parseInt(process.env.WEEKLY_REDEEM_LIMIT ?? '3', 10);
+
+async function countRedeemedThisWeek(userId) {
+  const [[row]] = await db.query(
+    `SELECT COALESCE(SUM(quantity), 0) AS qty FROM reward_redemptions
+      WHERE userId = ? AND status <> 'rejected'
+        AND YEARWEEK(redemptionDate, 1) = YEARWEEK(NOW(), 1)`,
+    [userId]
+  );
+  return Number(row?.qty || 0);
+}
+
 app.post('/api/rewards/redeem', authenticate, requirePermission('create', 'redemption'), writeLimiter, validateBody(RedeemSchema), async (req, res) => {
   try {
     const { userId, rewardId, quantity = 1 } = req.body;
     const [users] = await db.query('SELECT * FROM users WHERE userId = ?', [userId]);
     if (users.length === 0) return res.status(404).json({ error: 'User not found' });
     const user = users[0];
+
+    if (WEEKLY_REDEEM_LIMIT > 0) {
+      const used = await countRedeemedThisWeek(userId);
+      if (used + Number(quantity) > WEEKLY_REDEEM_LIMIT) {
+        const left = Math.max(0, WEEKLY_REDEEM_LIMIT - used);
+        return res.status(429).json({
+          error: left === 0
+            ? `Weekly limit reached: you can redeem up to ${WEEKLY_REDEEM_LIMIT} rewards per week. Please try again next Monday.`
+            : `Weekly limit: you can redeem only ${left} more reward(s) this week (max ${WEEKLY_REDEEM_LIMIT} per week).`,
+          weeklyLimit: WEEKLY_REDEEM_LIMIT,
+          redeemedThisWeek: used,
+        });
+      }
+    }
 
     const [rewards] = await db.query('SELECT * FROM rewards WHERE rewardId = ?', [rewardId]);
     if (rewards.length === 0) return res.status(404).json({ error: 'Reward not found' });
